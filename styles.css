@@ -1052,6 +1052,16 @@ summary {
   font-weight: 650;
 }
 
+.project-note {
+  max-width: 62ch;
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 .project-actions {
   display: flex;
   flex-direction: column;
