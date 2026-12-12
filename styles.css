@@ -569,14 +569,18 @@ summary {
 }
 
 .scene-garmin {
+  grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr);
+}
+
+.scene-mangold {
   grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
 }
 
-.scene-garmin .project-art {
+.scene-mangold .project-art {
   order: 2;
 }
 
-.scene-garmin .feature-copy {
+.scene-mangold .feature-copy {
   order: 1;
 }
 
@@ -698,11 +702,11 @@ summary {
   border-left: 1px solid var(--accent);
 }
 
-.scene-garmin .project-art[open] > .project-art-summary {
+.scene-mangold .project-art[open] > .project-art-summary {
   grid-column: 2;
 }
 
-.scene-garmin .project-art[open] > .art-detail-panel {
+.scene-mangold .project-art[open] > .art-detail-panel {
   grid-column: 1;
   border-right: 1px solid var(--accent);
   border-left: 0;
@@ -819,7 +823,7 @@ summary {
   }
 }
 
-.scene-garmin .project-art[open] .art-detail-panel {
+.scene-mangold .project-art[open] .art-detail-panel {
   animation-name: featured-detail-in-reverse;
 }
 
@@ -2005,6 +2009,10 @@ summary {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
   }
 
+  .scene-mangold {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+  }
+
   .project-art {
     --art-height: 450px;
   }
@@ -2030,6 +2038,10 @@ summary {
   }
 
   .scene-garmin {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.95fr);
+  }
+
+  .scene-mangold {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 0.95fr);
   }
 
@@ -2096,7 +2108,9 @@ summary {
   }
 
   .scene-garmin .project-art,
-  .scene-garmin .feature-copy {
+  .scene-garmin .feature-copy,
+  .scene-mangold .project-art,
+  .scene-mangold .feature-copy {
     order: initial;
   }
 
@@ -2457,7 +2471,7 @@ summary {
     overflow: visible;
   }
 
-  .scene-garmin:has(> .project-art[open]) > .project-art {
+  .scene-mangold:has(> .project-art[open]) > .project-art {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   }
 
@@ -2825,27 +2839,26 @@ summary {
   .scroll-story .hero-contours { opacity: var(--contour-opacity, 0.6); }
   .scroll-story .projects { position: relative; z-index: 4; padding-top: 56px; }
   .scroll-story .feature-scene { perspective: none; }
-  .scroll-story .scene-mangold { border-top: 0; }
-  .scroll-story .scene-mangold .feature-copy h3 { font-size: clamp(30px, 3vw, 42px); }
+  .scroll-story .scene-garmin { border-top: 0; }
+  .scroll-story .scene-garmin .feature-copy h3 { font-size: clamp(30px, 3vw, 42px); }
   .scroll-story .feature-scene > .project-art {
     z-index: 5; translate: none;
     will-change: transform, opacity;
     backface-visibility: hidden;
     box-shadow: 0 30px 80px #0006;
   }
-  .scroll-story .scene-mangold > .project-art {
+  .scroll-story .scene-garmin > .project-art {
     transform-origin: top left;
   }
-  .scroll-story .scene-mangold .mangold-paper { transform: none; }
-  .scroll-story .scene-mangold .feature-copy {
+  .scroll-story .scene-garmin .feature-copy {
     opacity: var(--project-copy-opacity, 1);
     transform: translateY(var(--project-copy-y, 0px));
   }
-  .scroll-story .scene-mangold .art-expand-hint {
+  .scroll-story .scene-garmin .art-expand-hint {
     opacity: var(--project-copy-opacity, 1);
   }
-  .scroll-story .scene-mangold:focus-within .feature-copy,
-  .scroll-story .scene-mangold:focus-within .art-expand-hint { opacity: 1; }
+  .scroll-story .scene-garmin:focus-within .feature-copy,
+  .scroll-story .scene-garmin:focus-within .art-expand-hint { opacity: 1; }
 }
 
 @media (max-width: 900px), (max-height: 739px) {
