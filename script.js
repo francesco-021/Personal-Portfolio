@@ -118,7 +118,7 @@ let storyProgress = 0;
 const clamp = value => Math.max(0, Math.min(1, value));
 const ease = value => value * value * (3 - 2 * value);
 const mix = (from, to, progress) => from + (to - from) * progress;
-const relayRest = 0.2;
+const relayRest = 0.16;
 const anyArtworkOpen = () => featuredArtworks.some(artwork => artwork?.open);
 const storyEnabled = () => desktopMotion.matches && !reducedMotion.matches && !anyArtworkOpen();
 
@@ -278,12 +278,14 @@ garminLightbox?.addEventListener("close", () => {
   });
 });
 
-function setCardVisualState(index, { visible, transform = "none", origin = "", active = false, settled = false }) {
+function setCardVisualState(index, { visible, transform = "none", origin = "", active = false, settled = false, light = 0 }) {
   const scene = featuredScenes[index];
   const artwork = featuredArtworks[index];
   if (!scene || !artwork) return;
 
   scene.classList.toggle("is-settled", settled);
+  if (light > 0) artwork.style.setProperty("--turn-light", light.toFixed(3));
+  else artwork.style.removeProperty("--turn-light");
   artwork.style.opacity = visible ? "1" : "0";
   artwork.style.pointerEvents = visible ? "" : "none";
   artwork.style.transform = transform;
@@ -304,7 +306,7 @@ function measureStory() {
   let previousEnd = 0;
   const slots = featuredArtworks.map((artwork, index) => {
     const bounds = artwork.getBoundingClientRect();
-    const landingTop = Math.max(headerHeight + 36, (window.innerHeight - bounds.height) / 2);
+    const landingTop = Math.max(headerHeight + 50, (window.innerHeight - bounds.height + headerHeight) / 2);
     const top = bounds.top + window.scrollY;
     const end = Math.max(previousEnd + 1, top - landingTop);
     previousEnd = end;
@@ -335,38 +337,40 @@ function measureStory() {
   hero.style.setProperty("--rear-top", `${geometry.centerY - headerHeight - firstSlot.height * initialScale / 2}px`);
 }
 
-function renderRelaySegment(fromSlot, toSlot, progress, spinSign, xScroll, yScroll) {
-  const settle = ease(progress);
-  const currentCenterX = mix(fromSlot.centerX - xScroll, toSlot.centerX - xScroll, settle);
-  const currentCenterY = mix(fromSlot.centerY - yScroll, toSlot.centerY - yScroll, progress);
-  const targetWidth = mix(fromSlot.width, toSlot.width, settle);
-  const dipScale = 1 - Math.sin(Math.PI * progress) * 0.05;
-  const pastMidpoint = settle >= 0.5;
-  const activeSlot = pastMidpoint ? toSlot : fromSlot;
-  const scale = (targetWidth / activeSlot.width) * dipScale;
-  const rotY = pastMidpoint
-    ? mix(-62 * spinSign, 0, (settle - 0.5) * 2)
-    : mix(0, 62 * spinSign, settle * 2);
-  const dx = currentCenterX - (activeSlot.centerX - xScroll);
-  const dy = currentCenterY - (activeSlot.centerY - yScroll);
-  const transform = progress === 0 || progress === 1
-    ? "none"
-    : `perspective(1400px) translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateY(${rotY.toFixed(2)}deg)`;
+// Ease into and out of vertical travel without surging at the midpoint.
+function verticalTravel(t) {
+  const ramp = 0.18;
+  if (t > 1 - ramp) return 1 - verticalTravel(1 - t);
+  if (t >= ramp) return (t - ramp / 2) / (1 - ramp);
+  const u = t / ramp;
+  return ramp * u * u * (1 - u / 2) / (1 - ramp);
+}
+
+function renderRelaySegment(fromSlot, toSlot, progress, spinSign) {
+  // Use only scroll position so reversing a flip retraces the same path.
+  const t = ease(progress);
+  const arriving = progress >= 0.5;
+  const face = arriving ? toSlot : fromSlot;
+  const atRest = progress === 0 || progress === 1;
+  const lift = Math.sin(Math.PI * progress) ** 2;
+  const dx = mix(fromSlot.centerX, toSlot.centerX, t) - face.centerX;
+  const dy = mix(fromSlot.centerY, toSlot.centerY, verticalTravel(progress)) - face.centerY;
+  const scale = mix(fromSlot.width, toSlot.width, t) / face.width * (1 - 0.065 * lift);
+  // Leave a fine visible edge even when scrolling stops exactly halfway.
+  const turn = 179.2 * (t - Number(arriving)) * spinSign;
+  const transform = atRest ? "none" :
+    `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) perspective(1600px) scale(${scale.toFixed(4)}) rotateY(${turn.toFixed(2)}deg)`;
 
   featuredArtworks.forEach((_, index) => {
-    if (index === activeSlot.index) {
-      setCardVisualState(index, {
-        visible: true,
-        transform,
-        origin: "center",
-        active: true,
-        settled: progress === 0 || progress === 1,
-      });
-    } else {
-      setCardVisualState(index, { visible: false });
+    if (index !== face.index) {
+      setCardVisualState(index, {visible: false});
+      return;
     }
+    setCardVisualState(index, {
+      visible: true, transform, origin: "center", active: true,
+      settled: atRest, light: lift * 0.34
+    });
   });
-
 }
 
 function renderMotion() {
@@ -393,7 +397,7 @@ function renderMotion() {
     const angle = mix(-6, 0, settle);
     const nameOpacity = 1 - ease(clamp(p / 0.45));
     const introOpacity = 1 - ease(clamp(p / 0.28));
-    const copyOpacity = ease(clamp((chapterProgress - 0.58) / 0.42));
+    const copyOpacity = ease(clamp((chapterProgress - 0.46) / 0.34));
 
     hero.style.setProperty("--name-opacity", nameOpacity.toFixed(3));
     hero.style.setProperty("--name-y", `${-100 * pullback}px`);
@@ -430,11 +434,11 @@ function renderMotion() {
     } else if (yScroll <= s1.end) {
       const intervalProgress = clamp((yScroll - s0.end) / (s1.end - s0.end));
       const p1 = clamp((intervalProgress - relayRest) / (1 - relayRest * 2));
-      renderRelaySegment(s0, s1, p1, 1, xScroll, yScroll);
+      renderRelaySegment(s0, s1, p1, 1);
     } else {
       const intervalProgress = clamp((yScroll - s1.end) / (s2.end - s1.end));
       const p2 = clamp((intervalProgress - relayRest) / (1 - relayRest * 2));
-      renderRelaySegment(s1, s2, p2, -1, xScroll, yScroll);
+      renderRelaySegment(s1, s2, p2, -1);
     }
   }
 
@@ -635,6 +639,7 @@ function syncMotion() {
     artwork.style.removeProperty("transform");
     artwork.style.removeProperty("transform-origin");
     artwork.style.removeProperty("opacity");
+    artwork.style.removeProperty("--turn-light");
     artwork.style.removeProperty("pointer-events");
   });
   needsMeasure = true;
@@ -703,3 +708,18 @@ if (header) {
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 }
+
+// Rounded percentages from the group's capital structure worksheet.
+const wacc = [11.36, 11.15, 10.95, 10.74, 10.53, 10.33, 10.12, 9.91, 9.71];
+const debt = document.querySelector('#debt');
+function updateModel() {
+  const i = debt.valueAsNumber / 10 - 1;
+  document.querySelector('#share').value = debt.value + '%';
+  document.querySelector('#cost').value = wacc[i].toFixed(2) + '%';
+  debt.setAttribute('aria-valuetext', debt.value + '% debt, ' + wacc[i] + '% weighted average cost of capital');
+  const dot = document.querySelector('#marker');
+  dot.setAttribute('cx', 8 + 48 * i);
+  dot.setAttribute('cy', 10 + 6.25 * i);
+}
+debt.addEventListener('input', updateModel);
+updateModel();
