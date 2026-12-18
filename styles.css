@@ -1144,88 +1144,20 @@ summary {
   margin-top: 80px;
 }
 
-.more-projects-toggle {
+.more-projects-toggle.action-link {
   display: flex;
-  min-height: 76px;
-  align-items: center;
+  min-height: 60px;
   cursor: pointer;
-  font-family: var(--display);
-  font-size: 30px;
   list-style: none;
-  text-transform: uppercase;
 }
 
-.more-projects-toggle::-webkit-details-marker {
-  display: none;
-}
+.more-projects-toggle::-webkit-details-marker { display: none; }
+.more-projects-toggle::marker { content: ""; }
+.more-projects-toggle .plus-stem { transform-origin: center; }
+.more-projects[open] .plus-stem { transform: scaleY(0); }
 
-.more-projects-toggle::marker {
-  content: "";
-}
-
-.more-count {
-  margin-right: 14px;
-  color: var(--accent);
-  font-family: var(--body);
-  font-size: 12px;
-  vertical-align: middle;
-}
-
-.more-projects-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--text);
-  font-family: var(--body);
-  font-weight: 400;
-  transition: color 180ms ease;
-}
-
-.more-projects-indicator {
-  position: relative;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  transition: color 180ms ease;
-}
-
-.more-projects-indicator::before,
-.more-projects-indicator::after {
-  position: absolute;
-  background: currentColor;
-  content: "";
-}
-
-.more-projects-indicator {
-  color: var(--muted);
-}
-
-.more-projects-toggle:hover .more-projects-indicator,
-.more-projects-toggle:focus-visible .more-projects-indicator {
-  color: var(--accent);
-}
-
-.more-projects-toggle:hover .more-projects-label,
-.more-projects-toggle:focus-visible .more-projects-label {
-  color: var(--accent);
-}
-
-.more-projects-indicator::before {
-  top: 50%;
-  width: 100%;
-  height: 1px;
-}
-
-.more-projects-indicator::after {
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 100%;
-  transition: transform 180ms ease;
-}
-
-.more-projects[open] .more-projects-indicator::after {
-  transform: rotate(90deg);
+@media (prefers-reduced-motion: no-preference) {
+  .more-projects-toggle .plus-stem { transition: transform 160ms ease; }
 }
 
 .more-projects-content {
@@ -2374,10 +2306,6 @@ summary {
     margin-top: 58px;
   }
 
-  .more-projects-toggle {
-    min-height: 68px;
-    font-size: 25px;
-  }
 
   .compact-project {
     grid-template-columns: 24px minmax(0, 1fr);
@@ -3020,4 +2948,110 @@ summary {
 .globe-pinned .journey-stage { top: var(--journey-header, 76px); height: calc(100svh - var(--journey-header, 76px)); }
 .globe-pinned .journey-stop { transition: none; }
 .globe-pinned .journey-stop.is-active { transition: opacity 180ms ease, transform 220ms ease; }
-#education + #experience { border-top: 0; }
+#projects + #experience { border-top: 0; padding-top: 0; }
+
+/* Portfolio preview */
+.sr-only { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+.hero .eyebrow,.feature-copy .project-context,.entry-org,.entry-date,.compact-copy .project-context {
+  text-transform:none;letter-spacing:.01em;font-size:15px;font-weight:500
+}
+.hero .eyebrow {color:#cccdd0}
+.scroll-story .hero-intro {max-width:510px;font-size:clamp(16px,1.28vw,19px)}
+.scroll-story .hero-copy {top:clamp(32px,10vh,115px)}
+.scroll-story .hero h1 {font-size:min(10.45vw,17vh,154px)}
+.hero-visual-index,.hero-scroll-cue {display:none}
+.feature-copy h3,.scroll-story .scene-garmin .feature-copy h3,.compact-copy h3,.entry-main h3 {
+  font:650 clamp(30px,3vw,43px)/1.09 var(--body);letter-spacing:-.043em;text-transform:none;text-wrap:balance
+}
+.compact-copy h3 {font-size:clamp(23px,2.2vw,31px)}
+.feature-copy .project-context {margin:0 0 15px;color:#c1c3c9}
+.project-summary,.experience-points,.compact-copy>p:not(.project-context) {font-size:16px;line-height:1.6}
+.work-format {font-size:14px;font-weight:450;color:var(--muted)}
+.feature-copy>.file-link {margin-top:24px}
+.scene-garmin .garmin-gallery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:490px;margin-top:24px}
+.garmin-gallery .garmin-image-button {aspect-ratio:1.65}
+.garmin-gallery figure:nth-child(2) .garmin-image-button img {object-position:center 45%}
+.garmin-feature-title {bottom:74px}
+.model {max-width:490px;border-top:1px solid var(--line);padding-top:18px;margin-top:24px;font-size:14px;font-variant-numeric:tabular-nums}
+.model>div {display:flex;justify-content:space-between;color:var(--muted)}
+.model output {display:block;color:var(--text);font-size:25px;font-weight:600;letter-spacing:-.03em}
+.model span:last-child {text-align:right}
+.model svg {display:block;width:100%;margin:10px 0 0}
+.model input {display:block;width:100%;height:34px;margin:0;accent-color:var(--accent);cursor:pointer}
+.model>div:last-child {font-size:13px}
+.experience-entry {grid-template-columns:1fr auto}
+.experience-points {grid-template-columns:1fr;max-width:72ch}
+.projects > .more-projects {margin:40px 0 0;border-block:1px solid var(--line)}
+@media (max-height:720px) and (min-width:901px) {
+  .scroll-story .hero-copy {top:5vh;gap:16px}
+  .scroll-story .hero-bottom {gap:14px}
+}
+@media (max-width:760px) {
+  .experience-entry {grid-template-columns:1fr}
+  .experience-entry .entry-date {grid-column:1}
+  .project-summary {margin-top:14px}
+  .feature-copy .project-context {font-size:14px;margin-bottom:10px}
+  .garmin-feature-title {bottom:70px}
+  .feature-scene .art-expand-hint {bottom:12px;right:12px;min-height:42px}
+}
+@media (max-width:640px) {
+  .hero-inner {gap:21px}
+  .hero .eyebrow {font-size:14px}
+  .hero .hero-bottom {order:1;gap:19px}
+  .hero .hero-visual {order:2;width:min(76%,290px);height:216px;margin:38px auto 0}
+  .hero-frame {padding:36px 20px 58px}
+  .hero h1 {font-size:16.5vw;line-height:.91}
+  .hero .preview-sheet {min-height:200px;padding:15px}
+  .hero .preview-sheet strong {font-size:clamp(23px,7.4vw,32px)}
+  .hero .preview-sheet i {font-size:9px}
+  .hero-intro {line-height:1.5}
+  .scene-garmin .garmin-gallery {gap:9px}
+  .garmin-gallery .garmin-image-button {aspect-ratio:1.25}
+  .compact-copy>p:not(.project-context) {font-size:15px}
+}
+
+
+/* Keep the anchor and the end of the cover transition aligned. */
+#projects,#experience,#education,#connect {scroll-margin-top:0}
+#projects,.scroll-story #projects {padding-top:0}
+.featured-projects {gap:clamp(54px,7vw,106px)}
+.hero .eyebrow {justify-self:start;align-self:flex-start}
+@media (max-width:640px) {
+  .hero .eyebrow {margin-left:4px}
+  .hero .hero-visual {margin-top:50px}
+  .hero .preview-sheet-front {background:linear-gradient(0deg,#050607 5%,transparent 100%),url("Assets/projects/garmin/overview.webp") center top/cover;color:var(--text);justify-content:flex-end}
+  .preview-sheet-front>span,.preview-sheet-front>i {display:none}
+  .preview-sheet-front strong {margin-top:auto}
+}
+@media(min-width:641px) and (max-width:900px) {
+  .hero-visual {width:90%}
+  .hero-frame {min-height:0}
+}
+.hero-actions,.contact-actions {gap:clamp(20px,3vw,36px);align-items:center}
+.action-link {
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;
+  font-size:clamp(14px,1.15vw,17px);font-weight:600;letter-spacing:-.01em;
+  text-decoration:none;white-space:nowrap;
+}
+.action-link svg {
+  width:1.12em;height:1.12em;stroke:var(--accent);stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;fill:none;
+}
+.action-link:is(:hover,:focus-visible) {color:var(--text);text-decoration:underline;text-underline-offset:5px}
+@media (prefers-reduced-motion:no-preference) {
+  .action-link svg {transition:transform 160ms ease}
+  .action-link[download]:hover svg {transform:translateY(3px)}
+  .action-link[target]:hover svg {transform:translate(2px,-2px)}
+}
+
+/* The reflection and the cover share the same scroll position. */
+.scroll-story .project-art:not([open])::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:8;
+  pointer-events:none;
+  background:linear-gradient(105deg,#fff9 0%,#ffffff10 46%,#0007 100%);
+  opacity:var(--turn-light,0);
+}
+.scroll-story .scene-mangold .project-art::after {transform:scaleX(-1)}
