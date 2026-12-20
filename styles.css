@@ -1280,10 +1280,6 @@ summary {
   aspect-ratio: 4 / 3;
 }
 
-.garmin-gallery figure:nth-child(2) .garmin-image-button img {
-  object-position: center 72%;
-}
-
 .garmin-image-zoom {
   position: absolute;
   right: 10px;
